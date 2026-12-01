@@ -1,5 +1,6 @@
 
-// DEN TRACK - Debt Management System
+
+  // DEN TRACK - Debt Management System
 
 // Load saved records
 let customers = JSON.parse(localStorage.getItem("denTrackCustomers")) || [];
