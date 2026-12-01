@@ -1,24 +1,21 @@
 
+
+
+
 <!DOCTYPE html>
-<html lang="en"><script src="script.js"></script>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="description" content="Den Track - Business debt and repayment management system">
-
     <title>Den Track | Debt Management System</title>
-
     <link rel="stylesheet" href="style.css">
-</head><
-
-<body>
+</head>
 
 <body>
 
 <header class="header">
     <div class="logo">Den <span>Track</span></div>
-
     <div class="header-actions">
         <span>Business Dashboard</span>
     </div>
@@ -36,18 +33,11 @@
 
     <main class="main-content">
 
-        <!-- DASHBOARD -->
-
         <section id="dashboard">
-
             <h1 class="page-title">Dashboard</h1>
-
-            <p class="page-subtitle">
-                Manage your customers, debts and repayments.
-            </p>
+            <p class="page-subtitle">Manage your customers, debts and repayments.</p>
 
             <div class="stats-grid">
-
                 <div class="stat-card">
                     <h3>Total Customers</h3>
                     <div class="amount" id="totalCustomers">0</div>
@@ -60,160 +50,96 @@
 
                 <div class="stat-card">
                     <h3>Total Repayments</h3>
-                    <div class="amount" id="totalRepayments">KES 0</div>
+                    <div class="amount" id="totalPaid">KES 0</div>
                 </div>
 
                 <div class="stat-card">
                     <h3>Overdue Customers</h3>
                     <div class="amount" id="overdueCustomers">0</div>
                 </div>
-
             </div>
-
         </section>
 
-        <!-- ADD CUSTOMER -->
-
         <section id="add-customer" class="card">
-
             <h2>Register New Customer</h2>
 
             <form id="customerForm">
-
                 <div class="form-group">
                     <label for="customerName">Customer Name</label>
-                    <input
-                        type="text"
-                        id="customerName"
-                        placeholder="Enter customer name"
-                        required>
+                    <input type="text" id="customerName" placeholder="Enter customer name" required>
                 </div>
 
                 <div class="form-group">
                     <label for="customerPhone">Phone Number</label>
-                    <input
-                        type="tel"
-                        id="customerPhone"
-                        placeholder="e.g. 0712345678"
-                        required>
+                    <input type="tel" id="customerPhone" placeholder="e.g. 0712345678" required>
                 </div>
 
                 <div class="form-group">
                     <label for="debtAmount">Debt Amount (KES)</label>
-                    <input
-                        type="number"
-                        id="debtAmount"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="Enter amount"
-                        required>
+                    <input type="number" id="debtAmount" min="0.01" step="0.01" placeholder="Enter amount" required>
                 </div>
 
                 <div class="form-group">
                     <label for="description">Debt Description</label>
-                    <input
-                        type="text"
-                        id="description"
-                        placeholder="e.g. Shop goods or loan">
+                    <input type="text" id="description" placeholder="e.g. Shop goods or loan">
                 </div>
 
                 <div class="form-group">
                     <label for="dueDate">Payment Due Date</label>
-                    <input
-                        type="date"
-                        id="dueDate"
-                        required>
+                    <input type="date" id="dueDate" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Register Customer
-                </button>
-
+                <button type="submit" class="btn btn-primary">Register Customer</button>
             </form>
-
         </section>
 
-        <!-- CUSTOMER RECORDS -->
-
         <section id="customers" class="card">
-
             <h2>Customer Records</h2>
 
-            <input
-                type="search"
-                id="customerSearch"
-                class="search-box"
-                placeholder="Search customer name or phone">
+            <input type="search" id="customerSearch" class="search-box" placeholder="Search customer name or phone">
 
             <div class="table-container">
-
                 <table>
-
                     <thead>
                         <tr>
                             <th>Customer ID</th>
                             <th>Name</th>
                             <th>Phone</th>
+                            <th>Debt Description</th>
                             <th>Original Debt</th>
+                            <th>Amount Paid</th>
                             <th>Balance</th>
                             <th>Status</th>
                         </tr>
                     </thead>
-
                     <tbody id="customerTable"></tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- RECORD PAYMENT -->
-
         <section id="record-payment" class="card">
-
             <h2>Record Customer Repayment</h2>
 
             <form id="paymentForm">
-
                 <div class="form-group">
                     <label for="customerId">Customer ID</label>
-                    <input
-                        type="text"
-                        id="customerId"
-                        placeholder="Enter customer ID"
-                        required>
+                    <input type="text" id="customerId" placeholder="Enter customer ID" required>
                 </div>
 
                 <div class="form-group">
                     <label for="paymentAmount">Payment Amount (KES)</label>
-                    <input
-                        type="number"
-                        id="paymentAmount"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="Enter amount paid"
-                        required>
+                    <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter amount paid" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Record Repayment
-                </button>
-
+                <button type="submit" class="btn btn-primary">Record Repayment</button>
             </form>
-
         </section>
 
-        <!-- REPAYMENT HISTORY -->
-
         <section id="repayments" class="card">
-
             <h2>Repayment History</h2>
 
             <div class="table-container">
-
                 <table>
-
                     <thead>
                         <tr>
                             <th>Customer</th>
@@ -221,30 +147,18 @@
                             <th>Date</th>
                         </tr>
                     </thead>
-
                     <tbody id="repaymentTable"></tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- FOOTER -->
-
         <footer>
-            Den Track &copy; 2026.
-            Debt Management Made Easier.
+            Den Track &copy; 2026. Debt Management Made Easier.
         </footer>
 
     </main>
-
 </div>
 
 <script src="script.js"></script>
-
 </body>
-  </html>
-
-
-
+</html>
