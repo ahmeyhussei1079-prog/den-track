@@ -1,75 +1,68 @@
 
 
-  // DEN TRACK - Debt Management System
+// DEN TRACK - Business Debt Management System
 
-// Load saved records
 let customers = JSON.parse(localStorage.getItem("denTrackCustomers")) || [];
 
-// Save records
 function saveCustomers() {
-    localStorage.setItem(
-        "denTrackCustomers",
-        JSON.stringify(customers)
-    );
+    localStorage.setItem("denTrackCustomers", JSON.stringify(customers));
     updateDashboard();
     displayCustomers();
+    displayRepayments();
 }
 
-// Register a new customer
-function addCustomer(name, phone, amount, description) {
-    if (!name || !phone || amount <= 0) {
-        alert("Please enter valid customer details.");
+function addCustomer(name, phone, amount, description, dueDate) {
+    amount = Number(amount);
+
+    if (!name || !phone || !Number.isFinite(amount) || amount <= 0) {
+        alert("Enter valid customer details.");
         return;
     }
 
-    const customer = {
+    customers.push({
         id: Date.now(),
         name: name.trim(),
         phone: phone.trim(),
-        amount: Number(amount),
+        amount,
         description: description || "General debt",
+        dueDate,
         repayments: [],
         createdAt: new Date().toISOString()
-    };
+    });
 
-    customers.push(customer);
     saveCustomers();
-
     alert("Customer registered successfully!");
 }
 
-// Calculate outstanding balance
-function getBalance(customer) {
-    const paid = customer.repayments.reduce(
-        (total, payment) => total + payment.amount,
-        0
+function getPaid(customer) {
+    return customer.repayments.reduce(
+        (total, payment) => total + Number(payment.amount), 0
     );
-
-    return Math.max(0, customer.amount - paid);
 }
 
-// Record repayment
+function getBalance(customer) {
+    return Math.max(0, Number(customer.amount) - getPaid(customer));
+}
+
 function recordPayment(customerId, amount) {
     const customer = customers.find(
-        item => item.id === Number(customerId)
+        item => String(item.id) === String(customerId)
     );
 
     amount = Number(amount);
 
-    if (!customer || amount <= 0) {
-        alert("Invalid customer or repayment amount.");
+    if (!customer || !Number.isFinite(amount) || amount <= 0) {
+        alert("Invalid customer ID or payment amount.");
         return;
     }
 
-    const balance = getBalance(customer);
-
-    if (amount > balance) {
+    if (amount > getBalance(customer)) {
         alert("Payment cannot exceed the outstanding balance.");
         return;
     }
 
     customer.repayments.push({
-        amount: amount,
+        amount,
         date: new Date().toISOString()
     });
 
@@ -77,45 +70,26 @@ function recordPayment(customerId, amount) {
     alert("Repayment recorded successfully!");
 }
 
-// Delete customer
-function deleteCustomer(customerId) {
-    const confirmed = confirm(
-        "Are you sure you want to delete this customer?"
-    );
-
-    if (!confirmed) return;
-
-    customers = customers.filter(
-        customer => customer.id !== Number(customerId)
-    );
-
-    saveCustomers();
-}
-
-// Display customers
 function displayCustomers(searchTerm = "") {
-    const table = document.getElementById("customerList");
-
+    const table = document.getElementById("customerTable");
     if (!table) return;
 
     table.innerHTML = "";
 
-    const filtered = customers.filter(customer =>
-        customer.name.toLowerCase().includes(
-            searchTerm.toLowerCase()
-        ) ||
+    customers.filter(customer =>
+        customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         customer.phone.includes(searchTerm)
-    );
-
-    filtered.forEach(customer => {
+    ).forEach(customer => {
         const balance = getBalance(customer);
-
         const row = document.createElement("tr");
 
         const values = [
+            customer.id,
             customer.name,
             customer.phone,
+            customer.description,
             `KES ${customer.amount.toLocaleString()}`,
+            `KES ${getPaid(customer).toLocaleString()}`,
             `KES ${balance.toLocaleString()}`,
             balance === 0 ? "Paid" : "Pending"
         ];
@@ -126,70 +100,99 @@ function displayCustomers(searchTerm = "") {
             row.appendChild(cell);
         });
 
-        const actionCell = document.createElement("td");
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.onclick = () => deleteCustomer(customer.id);
-
-        actionCell.appendChild(deleteButton);
-        row.appendChild(actionCell);
-
         table.appendChild(row);
     });
 }
 
-// Dashboard statistics
+function displayRepayments() {
+    const table = document.getElementById("repaymentTable");
+    if (!table) return;
+
+    table.innerHTML = "";
+
+    customers.forEach(customer => {
+        customer.repayments.forEach(payment => {
+            const row = document.createElement("tr");
+
+            [
+                customer.name,
+                `KES ${Number(payment.amount).toLocaleString()}`,
+                new Date(payment.date).toLocaleDateString()
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    });
+}
+
 function updateDashboard() {
     const totalDebt = customers.reduce(
-        (sum, customer) => sum + customer.amount,
-        0
+        (sum, customer) => sum + Number(customer.amount), 0
     );
 
     const totalPaid = customers.reduce(
-        (sum, customer) =>
-            sum + customer.repayments.reduce(
-                (total, payment) => total + payment.amount,
-                0
-            ),
-        0
+        (sum, customer) => sum + getPaid(customer), 0
     );
 
     const outstanding = totalDebt - totalPaid;
 
-    const totalCustomers = document.getElementById("totalCustomers");
-    const totalDebtElement = document.getElementById("totalDebt");
-    const totalPaidElement = document.getElementById("totalPaid");
-    const outstandingElement = document.getElementById("outstanding");
+    const overdue = customers.filter(customer =>
+        customer.dueDate &&
+        new Date(customer.dueDate + "T23:59:59") < new Date() &&
+        getBalance(customer) > 0
+    ).length;
 
-    if (totalCustomers)
-        totalCustomers.textContent = customers.length;
+    const values = {
+        totalCustomers: customers.length,
+        totalDebt: `KES ${outstanding.toLocaleString()}`,
+        totalPaid: `KES ${totalPaid.toLocaleString()}`,
+        overdueCustomers: overdue
+    };
 
-    if (totalDebtElement)
-        totalDebtElement.textContent =
-            `KES ${totalDebt.toLocaleString()}`;
-
-    if (totalPaidElement)
-        totalPaidElement.textContent =
-            `KES ${totalPaid.toLocaleString()}`;
-
-    if (outstandingElement)
-        outstandingElement.textContent =
-            `KES ${outstanding.toLocaleString()}`;
+    Object.entries(values).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    });
 }
 
-// Search customers
-function searchCustomers() {
-    const searchInput = document.getElementById("searchCustomer");
-
-    if (searchInput) {
-        displayCustomers(searchInput.value);
-    }
-}
-
-// Initialize application
 document.addEventListener("DOMContentLoaded", () => {
+
+    document.getElementById("customerForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        addCustomer(
+            document.getElementById("customerName").value,
+            document.getElementById("customerPhone").value,
+            document.getElementById("debtAmount").value,
+            document.getElementById("description").value,
+            document.getElementById("dueDate").value
+        );
+
+        event.target.reset();
+    });
+
+    document.getElementById("paymentForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        recordPayment(
+            document.getElementById("customerId").value,
+            document.getElementById("paymentAmount").value
+        );
+
+        event.target.reset();
+    });
+
+    document.getElementById("customerSearch").addEventListener("input", event => {
+        displayCustomers(event.target.value);
+    });
+
     updateDashboard();
     displayCustomers();
+    displayRepayments();
 });
+
                     
